@@ -1,0 +1,92 @@
+% Standalone vector artwork for the introduction. Compile with pdflatex.
+% Place with \includegraphics[width=\linewidth]{sequential-learning-midpoint.pdf}.
+% Each column depicts prediction before feedback for one task.
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{lmodern}
+\usepackage{tgheros}
+\usetikzlibrary{arrows.meta,calc,decorations.markings}
+\definecolor{ink}{HTML}{163549}
+\definecolor{slate}{HTML}{465F72}
+\definecolor{light}{HTML}{CFDDE4}
+\definecolor{navy}{HTML}{2B609D}
+\definecolor{sky}{HTML}{EBF3FB}
+\definecolor{sea}{HTML}{086F69}
+\definecolor{foam}{HTML}{E9F7F4}
+\definecolor{rust}{HTML}{AB431C}
+\definecolor{peach}{HTML}{FFF0E4}
+\definecolor{amber}{HTML}{EDAE3B}
+\newcommand{\sml}{\fontsize{8.1}{9.5}\selectfont}
+\newcommand{\base}{\fontsize{9.4}{10.5}\selectfont}
+\newcommand{\head}{\fontsize{10.0}{11.4}\selectfont\bfseries}
+\tikzset{every node/.style={inner sep=0pt,outer sep=0pt,text=ink,font=\sffamily\base},
+  label/.style={font=\sffamily\head,anchor=west},
+  sub/.style={font=\sffamily\sml,text=slate,anchor=west},
+  flow/.style={line width=.67pt,-{Stealth[length=3.7pt,width=3.35pt]},draw=slate},
+  link/.style={line width=.85pt,draw=rust,
+    postaction={decorate,decoration={markings,
+       mark=at position .52 with {\arrow{Stealth[length=5.4pt,width=5.0pt]}}}}},
+  pics/fit/.style={code={
+    \draw[navy!65, line width=.5pt] (-7,-5.4) -- (-7,5.3) -- (7,5.3);
+    \foreach \x/\y in {-5/2.5,-3/-.4,-1/1.2,1/-2.2,3/-4.5,5/-2.5} \fill[navy!90] (\x,\y) circle[radius=.78pt];
+    \draw[navy,line width=.8pt] (-5.8,2.4) -- (6,-4.1);
+  }},
+  pics/agent/.style={code={
+    \draw[sea,line width=.9pt] (0,-4)--(0,-6.7);
+    \fill[amber] (0,-6.7) circle[radius=1.18pt];
+    \fill[sea,rounded corners=.75pt] (-7.6,-1.6) rectangle (7.6,2.6);
+    \filldraw[draw=sea,fill=white,rounded corners=2.1pt,line width=.75pt] (-6,-4.4) rectangle (6,5.1);
+    \fill[ink,rounded corners=1.35pt] (-4.65,-3) rectangle (4.65,3.7);
+    \foreach \x in {-2,2} \fill[white] (\x,.05) ellipse[x radius=.82pt,y radius=1.05pt];
+  }}}
+\newcommand{\query}[3]{\node[text=#3] at (#1,#2) {$X_{\i}$};}
+\newcommand{\feedback}[3]{\begin{scope}[shift={(#1,#2)}]
+  \fill[peach,rounded corners=2.25pt] (-15.6,-7.05) rectangle (15.6,7.05);
+  \node[font=\sffamily\sml,text=rust] at (0,0) {$(X_{#3},Y_{#3})$};
+\end{scope}}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=-1pt,line cap=round,line join=round]
+% Rows share the same three rounds. The prompt belongs to the LLM above it.
+\foreach \x/\i in {155/1,278/2,401/3}{
+    \node[font=\sffamily\head] at (\x+2.5,4.5) {Round \i};
+}
+\foreach \x in {155,278} \draw[flow,draw=slate!65] (\x+29,4.5)--(\x+98,4.5);
+\draw[light,line width=.6pt] (1,12)--(465,12);
+\draw[light,line width=.6pt] (1,40)--(465,40);
+\node[label,text=navy] at (1,20.8) {Classical learning};
+\node[sub] at (1,31.8) {Fit once on training data};
+\node[label,text=sea] at (1,54) {In-context learning};
+\node[sub] at (1,66) {Growing prompts};
+\node[label,text=rust] at (1,90.2) {Feedback};
+\node[sub] at (1,101.2) {After prediction};
+\foreach \x/\i in {155/1,278/2,401/3}{
+  \begin{scope}[shift={(\x,0)}]
+    \foreach \y in {26,53}{
+        \query{-39}{\y}{ink}
+        \draw[flow] (-30,\y)--(-21.5,\y);
+        \draw[flow] (26.5,\y)--(36,\y);
+        \node at (45,\y){$\widehat Y_{\i}$};
+    }
+    \fill[sky,rounded corners=3pt] (-19,17.5) rectangle (24.5,34.5);
+    \pic at (-7,26){fit};
+    \node[text=navy] at (11.6,26){$f_{\hat\theta}$};
+    % The same language model receives a growing prompt.
+    \fill[foam,rounded corners=3pt] (-19,44.5) rectangle (24.5,61.5);
+    \fill[foam] (-19,57) rectangle (24.5,65);
+    \pic at (-10,53.5){agent};
+    \node[text=sea,font=\sffamily\bfseries\fontsize{8.6}{9}\selectfont] at (9.6,53){LLM};
+    \pgfmathsetmacro{\first}{2.5-(\i-1)*16.75}
+    \fill[foam,rounded corners=3pt] (\first-26,61.5) rectangle (\first+27+33.5*\i-33.5,78.5);
+    \draw[sea!28,line width=.5pt] (-16.5,61.5)--(22,61.5);
+    \node[text=sea,font=\sffamily\sml] at (\first,70) {Instructions};
+    \ifnum\i>1 \feedback{\first+41.7}{70}{1} \fi
+    \ifnum\i>2 \feedback{\first+75.2}{70}{2} \fi
+    \feedback{2.5}{96}{\i}
+  \end{scope}
+}
+\foreach \x/\a in {155/305.45,278/445.2}{
+   \draw[link] (\x+21,95) .. controls (\x+52,84) and (\a,89) .. (\a,79.8);
+}
+\end{tikzpicture}
+\end{document}

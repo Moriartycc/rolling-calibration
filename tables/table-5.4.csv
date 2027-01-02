@@ -1,0 +1,5 @@
+method,nucleus_coverage_pct,nucleus_size_pct,nucleus_coverage_change_pp,nucleus_size_change_pp,whole_cell_coverage_pct,whole_cell_size_pct,whole_cell_coverage_change_pp,whole_cell_size_change_pp
+Model predictions,53.20,6.69,2.663,0.292,59.30,12.96,2.790,0.508
+Split (20%),80.90,8.37,2.083,0.470,81.36,26.23,1.680,2.237
+ACI,79.49,7.86,1.944,0.124,80.15,23.80,1.694,0.753
+Rolling calibration,82.12,7.90,0.377,0.079,82.08,23.81,0.323,0.476

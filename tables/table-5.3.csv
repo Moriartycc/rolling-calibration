@@ -1,0 +1,5 @@
+method,full_coverage_pct,full_size,full_coverage_change_pp,full_size_change,abstract_coverage_pct,abstract_size,abstract_coverage_change_pp,abstract_size_change
+Model predictions,33.98,1.15,3.699,0.111,38.54,1.17,5.596,0.123
+Split (20%),81.28,3.63,2.634,0.307,81.04,3.25,2.589,0.320
+ACI,80.33,3.66,10.877,0.626,80.42,3.24,8.794,0.645
+Rolling calibration,82.44,3.78,0.273,0.022,81.18,3.19,0.339,0.026

@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>={Stealth[length=1.55mm]}]
+  % Schematic. Both highlighted rectangles have the same area.
+  \definecolor{rcblue}{HTML}{2477A6}
+  \definecolor{rcgold}{HTML}{C27B23}
+  \definecolor{rcink}{HTML}{20242A}
+  \definecolor{rcgrey}{HTML}{606971}
+  \color{rcink}
+  % On the two intervals h K_h(u,v) coincides with f_X(u).
+  \draw[rcgrey,dashed,line width=.8pt] (-5.65,2.7) -- (0,2.7) -- (0,.9) -- (8.55,.9);
+  \node[below,text=rcgrey] at (-1.6,2.61) {$f_X(u)=\frac{1}{2\alpha}$};
+  \node[above,text=rcgrey] at (2,.99) {$f_X(u)=\frac12$};
+  \draw[rcgold,fill=rcgold!21,line width=.88pt] (-4.4,0) rectangle (-3.2,2.7);
+  \draw[rcblue,fill=rcblue!17,line width=.88pt] (4,0) rectangle (7.6,.9);
+  \node at (-3.8,1.35) {$\frac{1}{2n}$};
+  \node at (5.8,.45) {$\frac{1}{2n}$};
+  \draw[rcgold!85!black,<->,line width=.55pt] (-4.4,2.98) -- node[above,text=rcink] {$\alpha h$} (-3.2,2.98);
+  \draw[rcblue!85!black,<->,line width=.55pt] (4,1.36) -- node[above,text=rcink] {$h$} (7.6,1.36);
+  \draw[rcink,->,line width=.72pt] (-5.85,0) -- (8.85,0) node[right] {$u$};
+  \foreach \t/\l in {0/{0},4/{v},7.6/{v+h}}
+    \draw[rcink,line width=.5pt] (\t,0)--(\t,-.09) node[below=1pt] {$\l$};
+  \draw[rcink,line width=.5pt] (-3.2,0)--(-3.2,-.09) node[below right=1pt] {$v-2h$};
+  \fill[rcink] (-3.8,0) circle[radius=1.7pt] node[below=4pt] {$X_i$};
+  \fill[rcink] (5.8,0) circle[radius=1.7pt] node[below=4pt] {$X_{n+1}$};
+\end{tikzpicture}%

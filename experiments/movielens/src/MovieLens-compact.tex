@@ -1,0 +1,54 @@
+\RequirePackage{fix-cm}
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb,dsfont,tikz,graphicx}
+\usetikzlibrary{arrows.meta}
+\usepackage[paperwidth=6.5in,paperheight=3.05in,margin=0pt]{geometry}
+\pagestyle{empty}
+\newcommand{\mc}[1]{\mathcal{#1}}
+\newcommand{\ind}{\mathds{1}}
+\newcommand{\brc}[1]{\left\{{#1}\right\}}
+\definecolor{leader}{HTML}{0A2B3F}
+\definecolor{result}{HTML}{792504}
+\begin{document}
+\noindent\begin{tikzpicture}[remember picture,overlay,x=.00323383084577in,y=-.00323383084577in,inner sep=0pt,outer sep=0pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west] at (0,0){\includegraphics[width=6.5in]{MovieLens-compact-art.pdf}};
+% Rounded dashed outline around the calculation. Leave a short gap at each arrow.
+\definecolor{seam}{HTML}{71A8A4}
+\newcommand{\sheet}{(36,838) -- (1955,838)
+    arc[start angle=-90,end angle=0,radius=20]
+    -- (1975,913) arc[start angle=0,end angle=90,radius=20]
+    -- (36,933)
+    arc[start angle=90,end angle=180,radius=20] -- (16,858)
+    arc[start angle=180,end angle=270,radius=20] -- cycle}
+\draw[seam,line width=.45pt,dash pattern=on 2.25pt off 1.9pt,line cap=round] \sheet;
+\foreach \u in {225,503,781,1059,1337,1835.6}{
+   \fill[white] (\u-12,834) rectangle (\u+12,842);}
+% Darker shades of the historical agents and output block for print.
+% Dim only the neutral symbols. Keep the comparisons and result opaque.
+\newcommand{\mathopacity}[1]{\pgfsetfillopacity{#1}\pgfsetstrokeopacity{#1}}
+\newcommand{\accentmath}[2]{\mathopacity{1}\textcolor{#1}{#2}\mathopacity{.55}}
+\newcommand{\comparison}[1]{\accentmath{leader}{\ind\{s_{#1}(z)\ge s_{#1}(Z_{#1})\}}}
+\newcommand{\omitted}[1]{\vcenter{\hbox{\scalebox{.41}{$\displaystyle\boldsymbol{#1}$}}}}
+\newcommand{\betweencomparisons}{\omitted{{}+\cdots+{}}}
+\foreach \u in {225,503,781,1059,1337}{
+  \draw[leader,line width=.54pt,-{Stealth[length=2.9pt,width=3.15pt]}]
+      (\u,813) -- (\u,858);}
+\node[anchor=west,font=\fontsize{10}{12}\selectfont] at (73.34,886) {%
+  \setlength{\medmuskip}{1.75mu}\setlength{\thickmuskip}{1.1mu}\scriptspace=.18pt%
+  % Scale both axes equally. Only the ellipses and adjacent plus signs use the smaller size.
+  \mathopacity{.55}%
+  \scalebox{.628}{\pdfliteral direct{q 0.12 w 2 Tr}$\displaystyle
+    \brc{\vphantom{\Big|}\omitted{{}\cdots+{}}\,\comparison{19}
+     \kern4.18pt\betweencomparisons\kern4.18pt\comparison{35}
+     \kern1.19pt\betweencomparisons\kern1.19pt\comparison{45}
+     \kern1.19pt\betweencomparisons\kern1.19pt\comparison{62}
+     \kern1.19pt\betweencomparisons\kern1.19pt\comparison{80}
+     \,\omitted{{}+\cdots{}}\quad < \quad (1-\alpha)(n+1)}
+    \quad=\quad\accentmath{result}{\mc{C}_n^{\mathsf{RC}}}
+  $\pdfliteral direct{0 Tr Q}}};
+\draw[result,line width=.57pt,-{Stealth[length=3.1pt,width=3.55pt]}]
+   (1835.6,858) -- (1835.6,813);
+\end{scope}
+\end{tikzpicture}
+\end{document}
