@@ -27,8 +27,6 @@ np.testing.assert_allclose(
     rtol=0,
 )
 a = z[:, :, 100:].mean(axis=(0, 2)).transpose(0, 2, 1, 3) * [100, 1]
-gaps = np.diff(z[:, :, 100:, :, :, 0], axis=-1)[..., 0] * 100
-print("signed, absolute", gaps.mean(axis=(0, 2)), abs(gaps).mean(axis=(0, 2)))
 for r in csv.DictReader(open(D / "groups.csv")):
     i, j, k = (
         ["Full manuscript", "Abstract only"].index(r["input"]),
@@ -161,5 +159,4 @@ fig.legend(
     columnspacing=2.0,
     fontsize=13,
 )
-for fmt in ["pdf", "png"]:
-    fig.savefig(out / ("reviewer-groups." + fmt), dpi=147, bbox_inches="tight", pad_inches=0.08)
+fig.savefig(out / "reviewer-groups.pdf", dpi=147, bbox_inches="tight", pad_inches=0.08)

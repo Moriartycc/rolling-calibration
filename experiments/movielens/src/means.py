@@ -288,6 +288,5 @@ if __name__ == "__main__":
             for j in range(yy.shape[1]):
                 coords = ax.transData.transform(np.stack((xx, yy[:, j]), axis=1))
                 assert not any(bounds.contains(x, y) for x, y in coords), (i, j)
-        for kind in ("pdf", "png"):
-            fig.savefig(f"ml-means-{r}." + kind, dpi=115)
+        fig.savefig(f"ml-means-{r}.pdf", dpi=115)
         plt.close(fig)

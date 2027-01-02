@@ -1,4 +1,4 @@
-"""Rebuild numerical exhibits from the final evaluation arrays. No network or GPU."""
+"""Reproduce the paper tables and figures from the included data on a CPU."""
 
 import argparse
 import csv
@@ -76,8 +76,6 @@ def tables(out):
         ["ml_each", "ml_every_10", "full", "abstract", "nucleus", "whole_cell"],
         np.column_stack(low),
     )
-    with (ROOT / "tests/printed.csv").open(newline="", encoding="utf8") as f:
-        reference = {(r["table"], r["method"], int(r["column"])): r["value"] for r in csv.DictReader(f)}
     count = 0
     out.mkdir(exist_ok=True, parents=True)
     for label, (methods, cols, numbers) in sorted(results.items()):
@@ -86,17 +84,22 @@ def tables(out):
             fields = [
                 format(x, ".2f" if label == "5.1" or i % 4 < 2 else ".3f") for i, x in enumerate(row)
             ]
-            for i, field in enumerate(fields, 1):
-                expected = reference[label, method, i]
-                if field != expected:
-                    raise ValueError((label, method, i, field, expected))
-                count += 1
             rows.append([method] + fields)
+        reference = ROOT / "tables" / f"table-{label}.csv"
+        with reference.open(newline="", encoding="utf8") as f:
+            expected = list(csv.reader(f))
+        computed = [["method"] + cols, *rows]
+        if computed != expected:
+            for i, row in enumerate(computed):
+                if i >= len(expected) or row != expected[i]:
+                    raise ValueError(f"Table {label}, {row[0]} differs from {reference.name}")
+            raise ValueError(f"Unexpected row count in {reference.name}")
+        count += numbers.size
         with (out / f"table-{label}.csv").open("w", newline="", encoding="utf8") as f:
             writer = csv.writer(f, lineterminator="\n")
             writer.writerow(["method"] + cols)
             writer.writerows(rows)
-    assert count == len(reference) == 122
+    assert count == 122
     print(f"Checked {count} entries in five tables.")
 
 
@@ -142,14 +145,18 @@ def render(name, out, sketches=False, images=None):
                 "-halt-on-error",
                 tex + ".tex",
             ]
-            result = subprocess.run(cmd, cwd=work, capture_output=True)
-            if result.returncode:
-                sys.stderr.buffer.write(result.stdout[-2500:] + result.stderr)
-                result.check_returncode()
+            # TikZ resolves positions relative to the page on the second pass.
+            for _ in range(2):
+                result = subprocess.run(cmd, cwd=work, capture_output=True)
+                if result.returncode:
+                    sys.stderr.buffer.write(result.stdout[-2500:] + result.stderr)
+                    result.check_returncode()
         dest = out / name
         dest.mkdir(exist_ok=True, parents=True)
         for file in sorted(expected):
-            path = next(work.rglob(file))
+            path = next(work.rglob(file), None)
+            if path is None:
+                raise FileNotFoundError(f"{name} did not produce {file}")
             assert path.read_bytes().startswith(b"%PDF")
             shutil.copyfile(path, dest / file)
         print(f"{name} generated {len(expected)} PDFs in {dest}", flush=True)
@@ -166,8 +173,19 @@ def main():
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run Python without -O so all data checks are enabled.")
+    args.output = args.output.resolve()
+    if (
+        any(
+            args.output.is_relative_to(ROOT / folder)
+            for folder in ("tables", "experiments", "illustrations", ".git")
+        )
+        or args.output == ROOT
+    ):
+        parser.error("Choose a build directory separate from the reference files.")
     for line in (ROOT / "DATA.sha256").read_text().splitlines():
         expected, name = line.split("  ", 1)
+        if args.study not in {"all", "tables"} and not name.startswith(f"experiments/{args.study}/"):
+            continue
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Input checksum mismatch for {name}")
     if args.study in {"all", "tables", "movielens"}:

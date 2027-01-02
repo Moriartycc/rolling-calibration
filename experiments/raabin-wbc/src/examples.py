@@ -181,8 +181,7 @@ def draw(selected, save, mag=0):
     for x0, b, label in [(6.70, True, "Covered"), (8.14, False, "Missed")]:
         icon(leg, x0, cy, b, 0.128, leg.transData)
         leg.text(x0 + 0.196, cy, label, va="center", fontsize=15.1)
-    fig.savefig(save + ".png", dpi=141, bbox_inches="tight", pad_inches=0.055)
-    fig.savefig(save + "-check.png", dpi=80, bbox_inches="tight", pad_inches=0.055)
+
     fig.savefig(save + ".pdf", dpi=248, bbox_inches="tight", pad_inches=0.055)
     plt.close(fig)
     print(save, selected, "size", w, round(h, 2), "relative height", round(h / w, 3))

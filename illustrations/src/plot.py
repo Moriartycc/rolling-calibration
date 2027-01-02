@@ -1,6 +1,5 @@
 """Render the rolling calibration example. Python 3, NumPy and Matplotlib."""
 
-import csv
 from pathlib import Path
 
 import matplotlib as mpl
@@ -11,7 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgb
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from simulate import CUT, N, Q, ends, geometry, stream
+from simulate import CUT, N, ends, geometry, stream
 
 HERE = Path.cwd()
 OUT = HERE / "output" / "pdf"
@@ -193,40 +192,8 @@ def draw(seed=SEED, folder=OUT, name="rolling-calibration"):
     for ax in axs:
         box = ax.get_tightbbox(fig.canvas.get_renderer()).transformed(fig.transFigure.inverted())
         assert 0 <= box.x0 < box.x1 <= 1 and bb.y1 < box.y0 < box.y1 <= 1
-    for ext in ["pdf", "png"]:
-        fig.savefig(folder / f"{name}.{ext}", dpi=300)
+    fig.savefig(folder / f"{name}.pdf", dpi=300)
     plt.close(fig)
-    if folder == OUT:
-        with (HERE / "simulated-points.csv").open("w", newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow(
-                [
-                    "i",
-                    "x_i",
-                    "y_i",
-                    "yhat_i",
-                    "s_i(Z_i)",
-                    "lower_at_x_i",
-                    "upper_at_x_i",
-                    "lower_at_test",
-                    "upper_at_test",
-                    "tie_mark",
-                ]
-            )
-            L, H = ends(x[-1], coefs, s)
-            for j in range(N):
-                writer.writerow([j + 1, x[j], y[j], p[j], s[j], a[j], b[j], L[j], H[j], u[j]])
-            writer.writerow([N + 1, x[-1], "", "", "", "", "", "", "", u[-1]])
-        for value in (1.1, 1.2):
-            inside = np.flatnonzero((L < value) & (value < H)) + 1
-            print("Test value", value, "in historical rules", inside)
-        print(
-            "Test point",
-            x[-1],
-            "lower, upper from models",
-            np.argsort(L)[Q - 1] + 1,
-            np.argsort(H)[-Q] + 1,
-        )
 
 
 if __name__ == "__main__":

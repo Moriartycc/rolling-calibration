@@ -16,10 +16,6 @@ JUDGE = """Predict how a single randomly selected assigned ICLR reviewer will ra
 DEVICE = "cuda"
 
 
-def load_json(path):
-    return Path(path).read_text(encoding="utf8")
-
-
 def save(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

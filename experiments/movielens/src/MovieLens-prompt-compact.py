@@ -1,13 +1,9 @@
-"""MovieLens prompt schematic for Section 2.2, using the selected Iron Man trajectory.
-Figure 2.3 artwork was reused for the three movies and the agent.
-The displayed ratings are from rounds 45, 62 and 101. Instructions are abbreviated.
-Run with Python, Matplotlib and NumPy. All drawings are vector shapes.
-"""
+"""Figure 2.2. Abbreviated MovieLens prompt using ratings from rounds 45, 62 and 101."""
 
 import matplotlib as mpl
 
 mpl.use("Agg")
-from pathlib import Path as File
+from matplotlib import font_manager
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -22,7 +18,8 @@ from matplotlib.transforms import Affine2D
 
 W, H = 2010, 453
 unit = 72 * 6.5 / W
-sf = "Segoe UI" if File("C:/Windows/Fonts/segoeui.ttf").is_file() else "DejaVu Sans"
+families = {entry.name for entry in font_manager.fontManager.ttflist}
+sf = "Segoe UI" if "Segoe UI" in families else "DejaVu Sans"
 mpl.rcParams.update(
     {
         "font.family": sf,
@@ -463,6 +460,5 @@ for t in ax.texts:
     b = t.get_window_extent(fig.canvas.get_renderer())
     if b.x0 < 0 or b.x1 > W or b.y0 < 0 or b.y1 > H:
         print("Check bounds", t.get_text())
-for fmt in ("pdf", "png", "svg"):
-    fig.savefig(File.cwd() / ("MovieLens-prompt-compact." + fmt), facecolor="white", dpi=W / 6.5)
+fig.savefig("MovieLens-prompt-compact.pdf", facecolor="white", dpi=W / 6.5)
 plt.close(fig)

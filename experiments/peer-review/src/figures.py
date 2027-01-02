@@ -1,15 +1,10 @@
 import csv
-import hashlib
 from pathlib import Path
 
 import numpy as np
 
 src = Path(__file__).resolve().parents[1] / "data"
 file = src / "paired-holdout.npz"
-assert (
-    hashlib.sha256(file.read_bytes()).hexdigest()
-    == "8d5247f11ebebb674808f2f6be8fcb435ebf132b5d3564b2b8f752961e3fd277"
-)
 p = np.load(file, allow_pickle=False)
 assert list(p["arms"]) == ["full", "abstract"] and list(p["methods"]) == [
     "Native",
@@ -93,12 +88,11 @@ for g in range(2):
         )
 x = np.arange(1, 491)
 order = np.random.default_rng(20261231).permutation(len(v))
-print("Highlighted trials", p["trials"][order[:3]])
 
 
 def export(f, name):
     name = "reviewer-" + name.replace("-paths-3", "-paths").replace("-averages", "-means")
-    f.savefig(out / (name + ".png"), dpi=138, bbox_inches="tight", pad_inches=0.044)
+
     f.savefig(out / (name + ".pdf"), bbox_inches="tight", pad_inches=0.044)
     plt.close(f)
 

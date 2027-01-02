@@ -15,7 +15,7 @@ def main():
     assert 0 <= idx < 8 and torch.cuda.is_available()
     torch.manual_seed(20261211)
     papers = json.loads(Path("input/papers.json").read_text(encoding="utf8"))
-    indices = json.loads(Path("proposed_splits.json").read_text())["eligible_rows"]
+    indices = json.loads(Path("orders.json").read_text())["eligible_rows"]
     assert len(indices) == len(papers) == 844 and set(map(str, indices)) == set(papers)
     agent = Agent()
     count = 0

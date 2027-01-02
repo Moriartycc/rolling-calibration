@@ -107,7 +107,6 @@ def original_geometry(idx, k, n, b, cache, d, tol, marks, states, device):
                         x[:, i], direct_score(refs, family[i]), atol=1e-14, rtol=0
                     )
             if idx == 0 and s == n and j < 3:
-                # Independent comparison layer is added later, during plotting.
                 save(f"metrics/visual-{idx}-{k}-{j}.npz", masks=np.packbits(family, axis=-1), prob=pr)
         print("size", idx, TASKS[k], s, "of", n, "mean", size[z].mean(1).round(4), flush=True)
     return size, counts

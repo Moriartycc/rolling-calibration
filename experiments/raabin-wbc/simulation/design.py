@@ -2,12 +2,11 @@
 
 import hashlib
 import json
-import os
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(os.getenv("TYCHE_ROOT", "."))
+ROOT = Path(".")
 TASKS = ("nucleus", "cell")
 METHODS = (
     "Tyche output",

@@ -34,7 +34,7 @@ def measure(r, base, extra, answers, flags, probs):
 
 
 def main():
-    plan = json.loads(Path("proposed_splits.json").read_bytes())
+    plan = json.loads(Path("orders.json").read_bytes())
     papers = json.loads(Path("input/papers.json").read_bytes())
     answers = {
         int(i): [y // 2 for y in ys]

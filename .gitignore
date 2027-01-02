@@ -20,3 +20,5 @@ verified/
 *.zip
 *.tar
 .env
+/runs/
+/.ruff_cache/

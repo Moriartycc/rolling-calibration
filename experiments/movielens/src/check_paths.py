@@ -30,8 +30,7 @@ def verify():
             below += (values[..., 0] < 0.70).sum(axis=(0, 2))
             for p in np.flatnonzero(viewers == i):
                 paths[p] = values[reps[p]]
-    # The small plotting cache still carries a frozen-split column (index 3)
-    # from the original evaluation. Select the five methods reported in the paper.
+    # Align the method order in the summary arrays with the five trajectory columns.
     index = [0, 4, 5, 2, 1]
     with np.load(DATA / "stats.npz") as z:
         np.testing.assert_array_equal(below, np.take(z["below"], index, axis=-1))

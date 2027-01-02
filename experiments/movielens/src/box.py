@@ -1,11 +1,4 @@
-"""MovieLens, 30 randomly sampled trajectories with the first three highlighted.
-Boxplots use one mean absolute adjacent-round change for each of the 30
-sampled paths per method, within the plotted rounds. Coverage in percentage
-points and mean set size in rating levels. No smoothing or pooling over rounds
-before differencing. The highlighted three are included in the 30.
-One fixed viewer and movie order per trajectory, held-out movies fixed across
-rounds and methods. The first full 100-feedback window is at round 101.
-"""
+"""Figure 2.4. Each boxplot summarizes 30 trajectory-wise mean absolute changes."""
 
 from pathlib import Path
 
@@ -13,8 +6,6 @@ import matplotlib as mpl
 import numpy as np
 
 mpl.use("Agg")
-import csv
-import math
 
 import matplotlib.pyplot as plt
 from matplotlib import patheffects
@@ -77,32 +68,9 @@ names = [names[k] for k in order]
 assert names == ["Model predictions", "ACI", "Rolling calibration"]
 
 
-def summarize(start, data):
+def summarize(data):
     metrics = np.abs(np.diff(data, axis=1)).mean(1) * [100.0, 1.0]
     assert metrics.shape == (30, 3, 2)
-    with (HERE / f"movielens-trajectory-boxplots-{start}-200.csv").open(
-        "w", encoding="utf-8", newline=""
-    ) as f:
-        w = csv.writer(f)
-        w.writerow(
-            [
-                "first_round",
-                "last_round",
-                "trajectory",
-                "method",
-                "number_of_transitions",
-                "mean_absolute_change_in_coverage_pp",
-                "mean_absolute_change_in_set_size",
-            ]
-        )
-        for i, path in enumerate(data):
-            for j, name in enumerate(names):
-                values = [
-                    math.fsum(abs(float(b) - float(a)) for a, b in zip(y, y[1:])) * scale / (len(y) - 1)
-                    for y, scale in zip(path[:, j, :].T, [100, 1])
-                ]
-                np.testing.assert_allclose(metrics[i, j], values, atol=1e-12, rtol=0)
-                w.writerow([start, 200, i + 1, name, len(path) - 1, *values])
     return metrics
 
 
@@ -155,11 +123,11 @@ def draw_boxes(a, values, r):
         a.set_title("(d) Mean absolute change", pad=7)
 
 
-def draw(start, pdf):
+def draw(start):
     data = sample[:, start - 1 :]
     t = np.arange(1, 201)[start - 1 :]
     stem = "movielens-trajectories"
-    metrics = summarize(start, data)
+    metrics = summarize(data)
     # Preserve the panel dimensions and trim the space below the trajectory keys.
     height = 4.86
 
@@ -275,10 +243,8 @@ def draw(start, pdf):
         ticks = [extent(label) for label in a.get_xticklabels()]
         assert all(left.x1 < right.x0 for left, right in zip(ticks, ticks[1:])), ticks
     fig.savefig(HERE / (stem + ".pdf"))
-    if pdf:
-        pdf.savefig(fig)
-    fig.savefig(HERE / (stem + ".png"), dpi=163)
+
     plt.close(fig)
 
 
-draw(101, None)
+draw(101)

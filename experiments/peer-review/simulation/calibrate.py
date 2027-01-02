@@ -13,11 +13,10 @@ def softmax(raw, T=1.0):
     return p / p.sum(-1, keepdims=True)
 
 
-def continuous_scores(q, priorities, counts):
-    # Same cumulative probability BEFORE the candidate as in replay_full.
-    # Unlike stored whole percentages, the label probabilities are positive.
-    # Use a monotone representation of the upper half based on remaining
-    # mass to avoid cancelling small tails. It fixes the native threshold 80.
+def continuous_scores(q, priorities):
+    # Rank labels by probability and accumulate the mass before each label.
+    # Above 50%, work with log tail mass to preserve differences near one.
+    # The transformation is increasing and maps 80% to the threshold 80.
     p = np.asarray(q, dtype=np.float64)
     assert np.all(p > 0) and np.isfinite(p).all()
     order = np.lexsort((np.broadcast_to(priorities, p.shape), -p), axis=-1)
@@ -31,13 +30,12 @@ def continuous_scores(q, priorities, counts):
 
 def score_table(base, extra, r):
     # Encode CDF scores as ranks preserving all equalities and strict comparisons.
-    # The pilot calibrator tests score < 1 for native inclusion.
     pr = np.random.default_rng(r["category_priority_seed"]).random((1000, 6))
     path = r["feedback_rows"]
     priority = pr[np.column_stack((path, np.broadcast_to(r["evaluation_rows"], (N, PANEL))))]
-    raw = continuous_scores(softmax(base, 1.0), priority, None)
+    raw = continuous_scores(softmax(base), priority)
     k, q = np.nonzero(missing())
-    other = continuous_scores(softmax(extra, 1.0), pr[np.asarray(path)[q]], None)
+    other = continuous_scores(softmax(extra), pr[np.asarray(path)[q]])
     levels = np.unique(np.r_[raw.ravel(), other.ravel(), 80.0])
 
     def encode(x):
@@ -65,7 +63,7 @@ def votes(cand, obs, u):
     rank = (4 * (len(obs) + 1) + 4) // 5
     if rank > len(obs):
         return np.ones(cand.shape[1:])
-    # A tied score, including +inf, becomes adverse at the saved historical mark.
+    # A tied score, including +inf, becomes adverse at the corresponding historical uniform draw.
     v = obs[:, None, None]
     crossing = np.where(cand > v, 0.0, np.where(cand < v, 1.0, u[:, None, None]))
     return np.partition(crossing, rank - 1, axis=0)[rank - 1]
@@ -195,21 +193,6 @@ pattern = re.compile(
 )
 
 
-def scores(logits, priority):
-    v = logits.astype(np.float64)
-    e = np.exp(v - v.max(axis=2, keepdims=True))
-    p = e / e.sum(axis=2, keepdims=True)
-    assert np.all(p > 0) and np.isfinite(p).all()
-    order = np.lexsort((priority, -p), axis=-1)
-    mass = np.take_along_axis(p, order, axis=-1)
-    head = np.zeros_like(mass)
-    head[..., 1:] = mass[..., :-1].cumsum(-1)
-    tail = mass[..., ::-1].cumsum(-1)[..., ::-1]
-    # The same increasing numerical representation of pre-entry mass as evaluate.py.
-    value = np.where(head <= 0.5, 100 * head, 80.0 + 30.0 / np.log(2.5) * np.log(0.2 / tail))
-    return np.take_along_axis(value, np.argsort(order, axis=-1), axis=-1)
-
-
 def direct(x, s, u):
     # Independent check for every label on audited rounds. Subtract strict
     # adverse votes first and use only exact score ties to resolve membership.
@@ -230,7 +213,8 @@ def groups(run, logits, answers, flag, proportions, prior):
     u = np.random.default_rng(run["mark_seed"]).random(500)
     assert np.unique(u).size == 500
     pri = np.random.default_rng(run["category_priority_seed"]).random((1000, 6))
-    z = scores(logits, pri[np.column_stack((seq, np.broadcast_to(ids, (500, 150))))])
+    priority = pri[np.column_stack((seq, np.broadcast_to(ids, (N, PANEL))))]
+    z = continuous_scores(softmax(logits), priority)
     obs = z[np.arange(500), 0, y]
     pred = z[:, 1:]
     # One common candidate mark for all historical comparisons. The adverse

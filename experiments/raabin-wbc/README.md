@@ -1,35 +1,48 @@
 # White blood cell segmentation
 
-Run `bash run_experiment.sh` here after installing `requirements.txt` to draw Figures 5.8, 5.9 and E.5. Each of the 100 orders pairs the same images for the nucleus and whole-cell tasks. One initial annotation and 499 subsequent annotations give 500 rounds. A separate panel of 100 images is evaluated after each update.
+The two tasks are to segment the nucleus and the whole cell. Each of 100 image orders pairs the tasks on the same images. One initial annotation and 499 subsequent annotations give 500 rounds. At each round the model is evaluated on a separate panel of 100 images.
 
-`data/paired-holdout.npz` contains `values` with axes trial, task, round, method and metric. The two metrics are the fraction of expert masks covered and the fraction of candidate masks accepted. Both are reported as percentages. The task and method labels are stored in the file. The paper uses columns 0, 4, 2 and 1 for model predictions, 20% split, ACI and rolling calibration.
+## Reproduce the figures
+
+After installing the [dependencies](../../requirements.txt), run the following command from the repository root.
+
+```bash
+python reproduce.py raabin-wbc
+```
+
+This draws [Figures 5.8, 5.9 and E.5](output/) from `data/paired-holdout.npz`. The axes of `values` are trial, task, round, method and metric. The file includes the task and method labels. The paper compares model predictions, split calibration at 20%, ACI and rolling calibration.
+
+Coverage is the fraction of expert masks that belong to the prediction set. Set size is the fraction of candidate masks that belong to it. Both are reported as percentages.
 
 ## Example images in Figure 5.7
 
-Download the ground truth BMP archive from [Raabin-WBC](https://raabindata.com/) and extract `Train_bmp`, `Test_bmp`, `Train_GT_bmp` and `Test_GT_bmp` into a common directory. Run
+[Figure 5.7](output/tyche-nucleus.pdf) shows the first six held-out images from the first nucleus trial at round 500, ordered by image ID. The superimposed boundaries illustrate the range of accepted masks. Coverage is evaluated on the entire expert mask.
+
+To redraw the figure, extract `GroundTruths_bmpformat.rar` from [Raabin-WBC](https://raabindata.com/) into `runs/raabin-wbc/` under the repository root. This directory should contain `Train_bmp`, `Test_bmp`, `Train_GT_bmp` and `Test_GT_bmp`. The boundary frequencies and inclusion decisions are in `data/boundaries.npz`.
 
 ```bash
-bash run_experiment.sh --raabin-data /path/to/unpacked/BMPs
+python reproduce.py raabin-wbc --raabin-data runs/raabin-wbc
 ```
 
-The paper illustrates the first six held-out images in the first trial at round 500, ordered by image identifier. The archive `data/boundaries.npz` supplies the accepted boundary frequencies and the inclusion decisions. The original images and expert masks come from the BMP files. The displayed outlines summarize sets of masks. Coverage is evaluated on the whole expert mask.
+## Generate predictions with Tyche-TS
 
-## Recompute from Tyche-TS
+The optional prediction run requires NumPy, SciPy, Pillow, PyTorch 2.7 with CUDA and the [Tyche source and dependencies](https://github.com/mariannerakic/Tyche). Install Tyche so that `from tyche import tychets` works in Python. Allow about 55 GB for intermediate predictions and metrics.
 
-Use a separate working directory with the four BMP folders, the original `GroundTruths_bmpformat.rar` and `GrTh.rar` archives, and the extracted `GrTh/Original` directory. The second archive supplies class names. The preparation script verifies both archives, excludes basophils without nucleus labels and selects one crop per field, giving 900 distinct fields.
+In `runs/raabin-wbc/`, keep the four image directories above, the two Raabin-WBC archives `GroundTruths_bmpformat.rar` and `GrTh.rar`, the extracted directory `GrTh/Original` and [the Tyche checkpoint](https://github.com/mariannerakic/Tyche/releases/download/weights/tyche_v1_model_weights_CVPR.pt). The second archive provides cell types. Preparation excludes basophils without nucleus annotations and chooses one crop per field, yielding 900 images.
 
-Install NumPy, SciPy, Pillow, CUDA-enabled PyTorch 2.7 and the dependencies of [Tyche](https://github.com/mariannerakic/Tyche). Make its `tyche` module importable and put [the CVPR checkpoint](https://github.com/mariannerakic/Tyche/releases/download/weights/tyche_v1_model_weights_CVPR.pt) in the working directory. The code checks its SHA-256 digest before loading it. Set `S` to the absolute path of `simulation/`.
+Run these commands in Bash from the repository root.
 
 ```bash
-export TYCHE_ROOT="$PWD"
+S="$PWD/experiments/raabin-wbc/simulation"
+cd runs/raabin-wbc
 python "$S/prepare.py"
 python "$S/replay.py"
 sha256sum "$S"/*.py > run.sha256
-for i in 0 1; do SLURM_ARRAY_TASK_ID=$i python "$S/worker.py" validate; done
+for i in 0 1; do python "$S/worker.py" "$i"; done
 python "$S/check.py"
-for i in {2..99}; do SLURM_ARRAY_TASK_ID=$i python "$S/worker.py" full; done
+for i in {2..99}; do python "$S/worker.py" "$i"; done
 python "$S/aggregate.py"
 python "$S/boundaries.py"
 ```
 
-The two validation orders count toward the 100 paired trials. The other 98 workers can run as a job array after the validation check passes. Each worker generates both tasks. Allow roughly 55 GB for intermediate predictions and metrics. Aggregation yields `paired-holdout.npz`. The last script reconstructs `boundaries.npz` using the saved masks from trial 1.
+The first two orders are checked against direct rank calculations and count toward the 100 paired trials. The remaining orders can run independently. The last two commands write `paired-holdout.npz` and `boundaries.npz`.

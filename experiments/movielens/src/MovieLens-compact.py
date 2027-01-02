@@ -1,9 +1,9 @@
-"""MovieLens, round 101. A real, deliberately selected example for Figure 2.3."""
+"""Figure 2.3. A worked example at round 101 of one MovieLens sequence."""
 
 import matplotlib as mpl
 
 mpl.use("Agg")
-from pathlib import Path as File
+from matplotlib import font_manager
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -17,8 +17,9 @@ from matplotlib.patches import (
 from matplotlib.transforms import Affine2D
 
 W, H = 2010, 830
-sf = "Segoe UI" if File("C:/Windows/Fonts/segoeui.ttf").is_file() else "DejaVu Sans"
-font = "Georgia" if File("C:/Windows/Fonts/georgia.ttf").is_file() else "DejaVu Serif"
+families = {entry.name for entry in font_manager.fontManager.ttflist}
+sf = "Segoe UI" if "Segoe UI" in families else "DejaVu Sans"
+font = "Georgia" if "Georgia" in families else "DejaVu Serif"
 mpl.rcParams.update(
     {
         "font.family": sf,
@@ -525,5 +526,4 @@ txt(out_center, 705, "Calibrated set for Iron Man", 27, ink, False, "center")
 smallset(out_center, 765, [3, 3.5, 4, 4.5, 5], rust)
 seg(guide, 626, guide, Y(3) + 22, clay, 3.2, ls=(0, (5, 4)))
 poly([(guide - 7, Y(3) + 30), (guide + 7, Y(3) + 30), (guide, Y(3) + 16)], clay)
-for fmt in ("pdf",):
-    fig.savefig(File.cwd() / ("MovieLens-compact-art." + fmt), facecolor="white", dpi=165)
+fig.savefig("MovieLens-compact-art.pdf", facecolor="white", dpi=165)

@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from design import N, missing, plan
+from design import missing, plan
 from reviewer import ARMS, Judge, check_tokens, make_prompt, predict, torch
 
 ROOT = Path(".")
@@ -21,7 +21,7 @@ def read_feedback(r, i):
 
 def infer(t):
     assert 0 <= t < 200 and torch.cuda.is_available()
-    r = read("proposed_splits.json")["runs"][t // 2]
+    r = read("orders.json")["runs"][t // 2]
     arm = ARMS[t % 2]
     memos = {
         k: read(f"memos/{arm}/{k:03}.json")["memo"] for k in r["feedback_rows"] + r["evaluation_rows"]
@@ -29,7 +29,6 @@ def infer(t):
     dest = ROOT / f"checkpoints/{t:03}"
     dest.mkdir(exist_ok=True, parents=True)
     VERSION = "review-v1"
-    write_npz = np.savez_compressed
     path, panel = r["feedback_rows"], r["evaluation_rows"]
     torch.manual_seed(20261211)
     judge = Judge()
@@ -38,12 +37,9 @@ def infer(t):
     queries = [judge.encode(memos[i] + suffix) for i in path]
     hold = [memos[i] for i in panel]
     extras = dict(plan())
-    costs = np.array([11 + (1 + (len(extras[k]) + 15) // 16 if k in extras else 0) for k in range(N)])
     order1, order2 = missing().nonzero()
     base = np.empty((500, 151, 6), np.float32)
     add = np.empty((44339, 6), np.float32)
-    secs = np.zeros(N)
-    dev = np.zeros(N)
     history = []
     print("Starting", t, ARMS[t % 2], torch.cuda.get_device_name(0), flush=True)
     for i, row in enumerate(path):
@@ -65,7 +61,7 @@ def infer(t):
                     dup = max(dup, float(np.max(np.abs(more[0] - live[0]))))
                     more = more[1:]
             assert live.shape == (151, 6) and more.shape == (len(js), 6)
-            write_npz(
+            np.savez_compressed(
                 fn,
                 version=VERSION,
                 task=t,
@@ -89,8 +85,6 @@ def infer(t):
             assert z["base"].shape == (151, 6) and z["extra"].shape == (len(js), 6)
             base[i] = z["base"]
             add[start:stop] = z["extra"]
-            secs[i] = float(z["seconds"])
-            dev[i] = float(z["dev"])
         history = (history + [judge.feedback_text(memos[row], read_feedback(r, i))])[-10:]
 
     Path("verified").mkdir(exist_ok=True)

@@ -1,4 +1,4 @@
-"""Verify paired metrics, replay ranks from scratch, and measure the run cost."""
+"""Verify the first two paired orders by recomputing the ranks and coverage."""
 
 import json
 from pathlib import Path
@@ -69,21 +69,10 @@ def verify(i, strict):
 
 
 def gate():
-    rows = [verify(i, True) for i in GATE]
-    average = [float(np.mean([r["seconds"] for r in rows if r["dataset"] == ds])) for ds in (1,)]
-    hours = 100 * sum(average) / 3600.0
-    summary = dict(
-        passed=True,
-        validated=list(GATE),
-        manifest=sha("run.sha256"),
-        seconds_per_paired_order=average,
-        projected_worker_GPU_hours=hours,
-        with_20pct_buffer=1.2 * hours,
-        devices=[r["device"] for r in rows],
-    )
-    print(json.dumps(summary, indent=2), flush=True)
-    # Both full-length paired validations count toward the planned 100 trials.
-    assert hours > 0
+    for index in GATE:
+        verify(index, True)
+    summary = dict(passed=True, validated=list(GATE), manifest=sha("run.sha256"))
+    print("Both segmentation orders passed the rank and coverage checks.")
     record("jobs/release.json", summary)
 
 

@@ -14,7 +14,6 @@ PILOT_SEED = 2026121108
 DESIGN_SEED = 2026121401
 ORDERS, FEEDBACK, PANEL, WINDOW = 100, 500, 150, 100
 FINGERPRINT = "c9cb7de219be6e4455fcb594ec8be39f8c0bdf5dcfc575d588774d33fd73e10b"
-ROOT = Path(__file__).resolve().parent
 
 
 def abstract(text):
@@ -76,7 +75,7 @@ def sample():
         )
     assert len({tuple(sorted(r["evaluation_rows"])) for r in designs}) == ORDERS
     assert all(set(c) == set(eligible) for c in counter)
-    Path("proposed_splits.json").write_text(
+    Path("orders.json").write_text(
         json.dumps(dict(eligible_rows=eligible, runs=designs)), encoding="utf8"
     )
 
@@ -93,7 +92,7 @@ def main():
     source = Path(sys.argv[1])
     assert hashlib.sha256(source.read_bytes()).hexdigest() == FINGERPRINT
     rows = pq.read_table(source).to_pylist()
-    plan = json.loads(Path("proposed_splits.json").read_text())
+    plan = json.loads(Path("orders.json").read_text())
     eligible = set(plan["eligible_rows"])
     perm = np.random.default_rng(PILOT_SEED).permutation(1000)
     assert not eligible.intersection(np.r_[perm[:120], perm[500:524]])
@@ -126,21 +125,6 @@ def main():
     dump("input/papers.json", papers)
     dump("evaluation/truth.json", truth)
     print(len(papers), "papers", sum(map(len, truth.values())), "ratings", len(plan["runs"]), "orders")
-    sample = np.random.default_rng(412).choice(sorted(eligible), 5, replace=False)
-    for i in list(sample) + [
-        min(eligible, key=lambda i: len(papers[i]["abstract"])),
-        max(eligible, key=lambda i: len(papers[i]["abstract"])),
-    ]:
-        x = papers[i]
-        print(
-            i,
-            len(x["abstract"]),
-            len(x["full"]),
-            ascii(x["title"][:45]),
-            ascii(x["abstract"][:88]),
-            ascii(x["abstract"][-48:]),
-        )
-    print("lengths", np.percentile([len(p["full"]) for p in papers.values()], [0, 50, 95, 100]))
 
 
 if __name__ == "__main__":

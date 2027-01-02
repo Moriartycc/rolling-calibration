@@ -88,14 +88,14 @@ def style(a, r, multi):
         a.axhline(0.8, ls=(0, (4.2, 2.6)), color="#333D49", lw=0.86, zorder=2.9)
 
 
-def export(fig, name, pdf):
+def export(fig, name):
     fig.canvas.draw()
-    fig.savefig(out / (name + ".png"), bbox_inches="tight", pad_inches=0.079, dpi=163)
+
     fig.savefig(out / (name + ".pdf"), bbox_inches="tight", pad_inches=0.079, dpi=350)
     plt.close(fig)
 
 
-def plot_sample(pdf):
+def plot_sample():
     n = len(show)
     width = 11.45 if n == 5 else 9.7
     fig, ax = plt.subplots(
@@ -158,7 +158,7 @@ def plot_sample(pdf):
         mid = (pos.x0 + pos.x1) / 2
         if np.isnan(paths[:, :, m, :]).all():
             continue
-        leg = fig.legend(
+        fig.legend(
             handles=[Line2D([], [], lw=1.68, c=clr) for clr in shades[m]],
             labels=["1", "2", "3"],
             loc="center",
@@ -180,7 +180,7 @@ def plot_sample(pdf):
             va="center",
         )
     fig.text(0.526, 0.043, "Round", ha="center", va="center", fontsize=13.5)
-    export(fig, f"ml-paths-{refresh}", pdf)
+    export(fig, f"ml-paths-{refresh}")
 
 
-plot_sample(None)
+plot_sample()

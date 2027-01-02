@@ -69,10 +69,7 @@ mpl.rcParams.update(
 
 def export(fig, stem):
     fig.canvas.draw()
-    for fmt in ["png", "pdf"]:
-        fig.savefig(
-            stem + "." + fmt, bbox_inches="tight", pad_inches=0.088, dpi=160 if fmt == "png" else 350
-        )
+    fig.savefig(stem + ".pdf", bbox_inches="tight", pad_inches=0.088, dpi=350)
     plt.close(fig)
 
 

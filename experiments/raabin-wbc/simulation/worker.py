@@ -1,8 +1,7 @@
-"""One worker owns both segmentation tasks for a single image order."""
+"""Run both segmentation tasks for one image order."""
 
 import json
-import os
-import sys
+import argparse
 import time
 from pathlib import Path
 
@@ -64,7 +63,6 @@ def worker(idx, stage):
             tasks=rows,
             seconds=time.monotonic() - start,
             peak_GiB=torch.cuda.max_memory_allocated() / 2**30,
-            slurm=os.getenv("SLURM_JOB_ID"),
             device=torch.cuda.get_device_name(0),
             manifest=sha("run.sha256"),
         ),
@@ -73,4 +71,7 @@ def worker(idx, stage):
 
 
 if __name__ == "__main__":
-    worker(int(os.environ["SLURM_ARRAY_TASK_ID"]), sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("index", type=int, choices=range(100), metavar="0..99")
+    index = parser.parse_args().index
+    worker(index, "validate" if index in GATE else "full")

@@ -1,13 +1,9 @@
-"""Figure 5.4. Illustration using the earlier full-manuscript percentage pilot.
-Replay recorded hold-out query as the next submission with that round's tie variable.
-The prompt update is schematic. Held-out rows do not enter the experimental history.
-The submission title and memo are fictional. Human comments are paraphrases.
-"""
+"""Figure 5.4. The submission title and memo are fictional and the comments are paraphrased."""
 
 import matplotlib as mpl
 
 mpl.use("Agg")
-from pathlib import Path as File
+from matplotlib import font_manager
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -18,9 +14,10 @@ from matplotlib.patches import (
     Rectangle,
 )
 
-W, H = 2010, 715
+W, H = 2010, 649
 unit = 72 * 6.5 / W
-sf = "Segoe UI" if File("C:/Windows/Fonts/segoeui.ttf").is_file() else "DejaVu Sans"
+families = {entry.name for entry in font_manager.fontManager.ttflist}
+sf = "Segoe UI" if "Segoe UI" in families else "DejaVu Sans"
 mpl.rcParams.update(
     {
         "font.family": sf,
@@ -99,32 +96,6 @@ def poly(points, c, z=4, ec="none", lw=1.5):
     p = Polygon(points, closed=True, fc=c, zorder=z, ec=ec, lw=lw * unit, joinstyle="round")
     ax.add_patch(p)
     return p
-
-
-def disk(x, y, r, c, clip):
-    d = dot(x, y, r, c, z=3)
-    d.set_clip_path(clip)
-
-
-def spark(x, y, r, c):
-    poly(
-        [
-            (x, y - r),
-            (x + r * 0.19, y - r * 0.2),
-            (x + r, y),
-            (x + r * 0.19, y + r * 0.2),
-            (x, y + r),
-            (x - r * 0.19, y + r * 0.2),
-            (x - r, y),
-            (x - r * 0.19, y - r * 0.2),
-        ],
-        c,
-    )
-
-
-def linearrow(x0, y, x1, c=ink2):
-    seg(x0, y, x1 - 6, y, c, 3)
-    poly([(x1 - 13, y - 7), (x1, y), (x1 - 13, y + 7)], c)
 
 
 white = "#FFFFFF"
@@ -225,12 +196,12 @@ def reviewer(x, y):
 
 
 def page(x, y):
-    rect(x - 9, y + 9, 108, 130, "#DCEBF2", 5, "#AEC6D1", 2, 3)
+    rect(x - 9, y + 9, 108, 115, "#DCEBF2", 5, "#AEC6D1", 2, 3)
     poly(
-        [(x, y), (x + 82, y), (x + 108, y + 26), (x + 108, y + 130), (x, y + 130)], white, 4, navyl, 2.8
+        [(x, y), (x + 82, y), (x + 108, y + 26), (x + 108, y + 115), (x, y + 115)], white, 4, navyl, 2.8
     )
     poly([(x + 82, y), (x + 108, y + 26), (x + 82, y + 26)], "#C2DEEA", 5, navyl, 2)
-    for yy, w in [(16, 52), (26, 38), (42, 78), (117, 77)]:
+    for yy, w in [(16, 52), (26, 38), (42, 78), (106, 77)]:
         seg(
             x + 14,
             y + yy,
@@ -240,7 +211,7 @@ def page(x, y):
             5 if yy < 30 else 3.1,
             6,
         )
-    txt(x + 54, y + 80, r"$\sum_{i=1}^{n} i$", 24, inkblue, False, "center")
+    txt(x + 54, y + 75, r"$\sum_{i=1}^{n} i$", 24, inkblue, False, "center")
 
 
 def head(x, y, t, c=ink, size=36):
@@ -279,60 +250,60 @@ def memo_stack(x, y):
 
 
 # Current paper and Qwen3's own memo
-rect(6, 30, 672, 370, white, 23, border, 3)
+rect(6, 30, 672, 338, white, 23, border, 3)
 shead = head(33, 29, "Current submission")
 xx = end(shead) + 19
 rect(xx - 10, 14, 81, 32, white, z=12)
 txt(xx, 29, r"$X_i$", 43, ink)
-page(41, 59)
-text_fit(177, 92, "AI and the future of", 482, 36, ink, True, style="italic")
-text_fit(177, 138, "mathematicians:", 482, 36, ink, True, style="italic")
-text_fit(177, 180, "Slop producers or readers?", 478, 36, ink, True, style="italic")
-seg(31, 245, 654, 245, lightedge, 2.5)
-rect(25, 220, 375, 43, white, 2, z=5)
-bot(73, 246, 0.85)
-txt(132, 244, "Reader’s memo", 34, blue, True)
-txt(37, 307, "AI may shift mathematicians’ time from", 32, ink)
-text_fit(37, 353, "writing proofs to checking them.", 610, 32, ink)
+page(41, 55)
+text_fit(177, 80, "AI and the future of", 482, 36, ink, True, style="italic")
+text_fit(177, 122, "mathematicians:", 482, 36, ink, True, style="italic")
+text_fit(177, 164, "Slop producers or readers?", 478, 36, ink, True, style="italic")
+seg(31, 223, 654, 223, lightedge, 2.5)
+rect(25, 199, 375, 43, white, 2, z=5)
+bot(73, 224, 0.85)
+txt(132, 223, "Reader’s memo", 34, blue, True)
+txt(37, 282, "AI may shift mathematicians’ time from", 32, ink)
+text_fit(37, 325, "writing proofs to checking them.", 610, 32, ink)
 # Prompt
-rect(777, 30, 415, 370, paleblue, 23, "#B4CDE9", 3)
-bot(855, 96, 1.12)
-txt(929, 94, "Predictor", 38, blue, True)
-txt(984, 158, "Qwen3-8B", 32, inkblue, False, "center")
-seg(808, 197, 1161, 197, "#BFD2E6", 2.5)
+rect(777, 30, 415, 338, paleblue, 23, "#B4CDE9", 3)
+bot(855, 88, 1.12)
+txt(929, 86, "Predictor", 38, blue, True)
+txt(984, 145, "Qwen3-8B", 32, inkblue, False, "center")
+seg(808, 176, 1161, 176, "#BFD2E6", 2.5)
 for j, t in enumerate(["Predict how one", "assigned reviewer", "will rate this paper."]):
-    txt(984, 246 + j * 49, t, 35, inkblue, True, "center")
-arrow(692, 314, 764, 314, ink2)
-arrow(1206, 201, 1277, 201, ink2)
+    txt(984, 221 + j * 46, t, 35, inkblue, True, "center")
+arrow(692, 292, 764, 292, ink2)
+arrow(1206, 190, 1277, 190, ink2)
 # Latest ten prompt records
-rect(6, 494, 1086, 210, white, 23, "#8EB9B5", 3)
-head(33, 494, "Ten most recent reviews", teal, 36)
-memo_stack(29, 548)
-txt(199, 551, "Previous memo", 31, teal, True)
-txt(480, 552, "Evaluating audio source separation", 32, ink)
-txt(199, 605, "Recommendation", 30, teal, True)
-yr = txt(480, 606, r"$Y_{i-1}=2$", 39, ink)
-txt(end(yr) + 16, 606, "(reject)", 32, ink)
-wc = txt(199, 659, "Comments", 31, rust, True)
-txt(end(wc) + 17, 659, r"$W_i$", 39, rust)
-text_fit(480, 659, "Useful metric, but unclear exposition.", 590, 32, rust)
-arrow(984, 481, 984, 412, teal)
+rect(6, 446, 1086, 192, white, 23, "#8EB9B5", 3)
+head(33, 446, "Ten most recent reviews", teal, 36)
+memo_stack(29, 497)
+txt(199, 497, "Previous memo", 31, teal, True)
+txt(480, 498, "Evaluating audio source separation", 32, ink)
+txt(199, 547, "Recommendation", 30, teal, True)
+yr = txt(480, 548, r"$Y_{i-1}=2$", 39, ink)
+txt(end(yr) + 16, 548, "(reject)", 32, ink)
+wc = txt(199, 597, "Comments", 31, rust, True)
+txt(end(wc) + 17, 597, r"$W_i$", 39, rust)
+text_fit(480, 597, "Useful metric, but unclear exposition.", 590, 32, rust)
+arrow(984, 432, 984, 379, teal)
 # Probabilities and two sets. All output cells share the same six possible ratings.
-rect(1290, 30, 713, 370, white, 23, border, 3)
+rect(1290, 30, 713, 338, white, 23, border, 3)
 head(1317, 29, "Round 137", ink, 35)
 xc = 1610 + np.arange(6) * 66
-txt(1315, 125, "Probability", 31, ink2, True)
-txt(1315, 208, "Rating", 31, ink2, True)
+txt(1315, 118, "Probability", 31, ink2, True)
+txt(1315, 195, "Rating", 31, ink2, True)
 for i, x in enumerate(xc):
-    h = 154 * p[i]
-    rect(x - 21, 180 - h, 42, h, blue, 0)
-    txt(x, 160 - h, "$" + str(pred[i]) + r"\%$", 28, blue, False, "center")
-    txt(x, 208, "$" + str(case["ratings"][i]) + "$", 36, ink, False, "center")
-seg(xc[0] - 34, 180, xc[-1] + 34, 180, steel, 2.3, 6)
-seg(1313, 240, 1980, 240, lightedge, 2)
+    h = 140 * p[i]
+    rect(x - 21, 168 - h, 42, h, blue, 0)
+    txt(x, 148 - h, "$" + str(pred[i]) + r"\%$", 28, blue, False, "center")
+    txt(x, 195, "$" + str(case["ratings"][i]) + "$", 36, ink, False, "center")
+seg(xc[0] - 34, 168, xc[-1] + 34, 168, steel, 2.3, 6)
+seg(1313, 222, 1980, 222, lightedge, 2)
 for y, name, s, c in [
-    (286, "Model’s 80% set", modelset, blue),
-    (353, "Rolling calibration", rcset, teal),
+    (264, "Model’s 80% set", modelset, blue),
+    (325, "Rolling calibration", rcset, teal),
 ]:
     text_fit(1315, y, name, 260, 30, c, True)
     for x, label in zip(xc, case["ratings"]):
@@ -342,22 +313,21 @@ for y, name, s, c in [
         else:
             seg(x - 8, y, x + 8, y, "#9BB1BF", 3)
 # Revealed feedback and return
-rect(1290, 494, 713, 210, white, 23, "#DAA180", 3)
-head(1319, 494, "Human review", rust, 36)
-reviewer(1356, 563)
-yj = txt(1425, 560, r"$Y_i=8$", 43, ink)
-txt(end(yj) + 16, 560, "(accept)", 34, ink, True)
-txt(1320, 629, r"$W_{i+1}$", 41, rust)
-text_fit(1442, 613, "Thorough experiments, but the link", 536, 32, rust)
-txt(1442, 660, "to prior work needs clarification.", 32, rust)
-arrow(1647, 412, 1647, 481, rust)
-txt(1671, 445, "Reveal", 30, rust, True)
-arrow(1274, 610, 1108, 610, rust)
-txt(1191, 575, "Next round", 29, rust, True, "center")
+rect(1290, 446, 713, 192, white, 23, "#DAA180", 3)
+head(1319, 446, "Human review", rust, 36)
+reviewer(1356, 505)
+yj = txt(1425, 503, r"$Y_i=8$", 43, ink)
+txt(end(yj) + 16, 503, "(accept)", 34, ink, True)
+txt(1320, 567, r"$W_{i+1}$", 41, rust)
+text_fit(1442, 551, "Thorough experiments, but the link", 536, 32, rust)
+txt(1442, 595, "to prior work needs clarification.", 32, rust)
+arrow(1647, 379, 1647, 432, rust)
+txt(1671, 404, "Reveal", 30, rust, True)
+arrow(1274, 556, 1108, 556, rust)
+txt(1191, 521, "Next round", 29, rust, True, "center")
 fig.canvas.draw()
 for tt in ax.texts:
     b = tt.get_window_extent(fig.canvas.get_renderer())
     if b.x0 < 0 or b.x1 > W or b.y1 > H or b.y0 < 0:
         print("edge", tt.get_text())
-for ext in ("pdf", "png"):
-    fig.savefig("reviewer-pipeline." + ext, dpi=W / 6.5, facecolor="white")
+fig.savefig("reviewer-pipeline.pdf", dpi=W / 6.5, facecolor="white")

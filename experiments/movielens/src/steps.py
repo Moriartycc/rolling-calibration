@@ -8,7 +8,6 @@ import numpy as np
 
 mpl.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter, NullLocator
@@ -17,13 +16,6 @@ from matplotlib.ticker import FuncFormatter, NullLocator
 def read(path):
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
-
-
-def write(path, rows):
-    with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=rows[0].keys())
-        w.writeheader()
-        w.writerows(rows)
 
 
 def stats(r):
@@ -54,42 +46,9 @@ for k, refresh in enumerate([1, 10]):
         if (refresh, first, 0.005, 0.0) in grid:
             np.testing.assert_allclose(avg(2), grid[refresh, first, 0.005, 0.0], rtol=0, atol=1e-10)
         a = np.stack([v for x, v in grid.items() if x[:2] == (refresh, first)])
-        print(refresh, first, a.min(0)[-2:], avg(1)[-2:])
         if first == 101:
             assert (a.min(0)[-2:] > avg(1)[-2:]).all()
 
-rows = []
-for key, b in baseRC.items():
-    for j, metric in [(2, "Coverage, pp"), (3, "Set size")]:
-        for which, condition in [
-            ("All positive", lambda e, r: e > 0),
-            ("Fixed positive", lambda e, r: e > 0 and r == 0),
-            ("Decaying", lambda e, r: r > 0),
-            ("Zero", lambda e, r: e == 0),
-        ]:
-            g = {k[2:]: v for k, v in grid.items() if k[:2] == key and condition(*k[2:])}
-            p = min(g, key=lambda k: g[k][j])
-            q = g[p]
-            rows.append(
-                dict(
-                    prompt_every=key[0],
-                    first=key[1],
-                    last=200,
-                    metric=metric,
-                    settings=which,
-                    count=len(g),
-                    minimum=q[j],
-                    RC=b[j],
-                    ratio=q[j] / b[j],
-                    eta0=p[0],
-                    rho=p[1],
-                    coverage=q[0],
-                    size=q[1],
-                    n_at_or_below_RC=sum(v[j] <= b[j] for v in g.values()),
-                )
-            )
-assert len(rows) == 32
-write("aci-minima.csv", rows)
 ink = "#1b2028"
 rc = "#b8491d"
 gcol = "#265f9e"
@@ -131,13 +90,9 @@ mpl.rcParams.update(
 )
 
 
-def export(fig, stem, pdf):
+def export(fig, stem):
     fig.canvas.draw()
-    for fmt in ["png", "pdf"]:
-        fig.savefig(
-            stem + "." + fmt, bbox_inches="tight", pad_inches=0.088, dpi=160 if fmt == "png" else 350
-        )
-    pdf.savefig(fig, bbox_inches="tight", pad_inches=0.088, dpi=350)
+    fig.savefig(stem + ".pdf", bbox_inches="tight", pad_inches=0.088, dpi=350)
     plt.close(fig)
 
 
@@ -149,7 +104,7 @@ def row_header(fig, aa, names, top=0.972, y=0.923):
         fig.add_artist(Line2D([a, b], [y, y], c="#98a0a9", lw=0.62, transform=fig.transFigure))
 
 
-def sweep(pdf, first=101):
+def sweep(first=101):
     fig, ax = plt.subplots(
         1,
         4,
@@ -213,8 +168,8 @@ def sweep(pdf, first=101):
         columnspacing=0.89,
         fontsize=12.6,
     )
-    export(fig, "ml-aci", pdf)
+    export(fig, "ml-aci")
 
 
-with PdfPages("step-detail.pdf") as pdf:
-    sweep(pdf)
+if __name__ == "__main__":
+    sweep()

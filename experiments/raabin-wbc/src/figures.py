@@ -65,7 +65,6 @@ print("Trial subset, zero-based:", sel)
 
 
 def export(fig, name):
-    fig.savefig(name + ".png", dpi=145, bbox_inches="tight", pad_inches=0.04)
     fig.savefig(name + ".pdf", bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
 

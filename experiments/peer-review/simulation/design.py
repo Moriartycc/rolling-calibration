@@ -22,7 +22,7 @@ def cuts(i):
 
 @lru_cache(None)
 def missing():
-    # The original job already predicts the diagonal and all held-out targets.
+    # Each prompt already scores its next paper and the entire hold-out panel.
     want = np.zeros((N, N), bool)
     for i in range(INITIAL, N):
         want[max(INITIAL, i - WINDOW) : i, i] = True
@@ -47,16 +47,7 @@ def preflight():
     assert all(len(js) > 0 and (js > k).all() for k, js in plan())
     assert sum(len(js) for k, js in plan()) == missing().sum() == 44339
     assert max(t - split_prefix(t, 20) for t in range(INITIAL, N)) == WINDOW
-    print(
-        "Extra queries per task",
-        int(missing().sum()),
-        "four tasks",
-        int(missing().sum()) * 4,
-        "number of prefixes per task",
-        len(plan()),
-        "16-query batches (minimum)",
-        sum((len(js) + 15) // 16 for k, js in plan()),
-    )
+    print(f"{missing().sum()} additional predictions across {len(plan())} prompt lengths.")
 
 
 if __name__ == "__main__":

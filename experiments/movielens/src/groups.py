@@ -1,6 +1,5 @@
 """Full and local rolling calibration by movie group."""
 
-import csv
 from pathlib import Path
 
 import matplotlib as mpl
@@ -8,21 +7,8 @@ import numpy as np
 
 mpl.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
-
-
-def read(path):
-    with open(path, newline="") as f:
-        return list(csv.DictReader(f))
-
-
-def write(path, rows):
-    with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=rows[0].keys())
-        w.writeheader()
-        w.writerows(rows)
 
 
 ink = "#1b2028"
@@ -66,59 +52,49 @@ mpl.rcParams.update(
 )
 
 
-def export(fig, stem, pdf):
+def export(fig, stem):
     fig.canvas.draw()
-    for fmt in ["png", "pdf"]:
-        fig.savefig(
-            stem + "." + fmt, bbox_inches="tight", pad_inches=0.088, dpi=160 if fmt == "png" else 350
-        )
-    pdf.savefig(fig, bbox_inches="tight", pad_inches=0.088, dpi=350)
+    fig.savefig(stem + ".pdf", bbox_inches="tight", pad_inches=0.088, dpi=350)
     plt.close(fig)
 
 
-methods_text = [
-    "Full rolling calibration",
-    "Group membership",
-    r"Gaussian RBF kernel, $h=0.15$",
-    r"Gaussian RBF kernel, $h=0.25$",
-]
-localcols = [rc, gcol, green, purp]
-markers = ["o", "D", "^", "s"]
+methods_text = ["Full rolling calibration", "Group membership"]
+localcols = [rc, gcol]
+markers = ["o", "D"]
 cases = ["Low", "High"]
 arr = np.load(Path(__file__).resolve().parents[1] / "data" / "local.npz")["groups"]
-computed = {(1, g, m): arr[m, i] for i, g in enumerate(cases) for m in [0, 1]}
 
 
-def locallegend(fig, n=2, place=(0.5, 0.06), fs=12.7, lines=False):
+def locallegend(fig, place, fs):
     handles = [
         Line2D(
             [],
             [],
             color=localcols[m],
-            marker=markers[m] if not lines else None,
-            ls=("-" if lines or n == 4 else "none"),
+            marker=markers[m],
+            ls="none",
             lw=1.52,
-            ms=6.3 if n == 2 else 5.2,
+            ms=6.3,
             mec="white",
             mew=0.41,
             label=methods_text[m],
         )
-        for m in range(n)
+        for m in range(2)
     ]
     fig.legend(
         handles=handles,
         loc="center",
         bbox_to_anchor=place,
-        ncol=n,
+        ncol=2,
         frameon=False,
-        handlelength=1.8 if (lines or n == 4) else 1.1,
+        handlelength=1.1,
         handletextpad=0.5,
         columnspacing=2.0,
         fontsize=fs,
     )
 
 
-def summary(pdf, h=1):
+def summary():
     fig, axes = plt.subplots(
         1,
         2,
@@ -141,9 +117,9 @@ def summary(pdf, h=1):
             a.set_xlim(4.53, 5.99)
             a.set_xticks(np.arange(4.6, 5.99, 0.2))
         a.grid(axis="x", color=gridcol, lw=0.5)
-        for i, g in enumerate(cases):
+        for i in range(len(cases)):
             y = 1 - i
-            xs = [computed[h, g, m][:, j].mean() for m in (0, 1)]
+            xs = [arr[m, i, :, j].mean() for m in (0, 1)]
             a.plot(xs, [y, y], lw=1.85, color="#a2adbb", zorder=2)
             for m, v in enumerate(xs):
                 a.plot(
@@ -170,8 +146,8 @@ def summary(pdf, h=1):
                     zorder=3,
                 )
     locallegend(fig, place=(0.554, 0.044), fs=12.7)
-    export(fig, "ml-local-groups", pdf)
+    export(fig, "ml-local-groups")
 
 
-with PdfPages("group-detail.pdf") as pdf:
-    summary(pdf)
+if __name__ == "__main__":
+    summary()
